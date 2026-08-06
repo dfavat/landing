@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;background:oklch(0.97 0.005 255);}
+  body{font-family:'Barlow',sans-serif;color:oklch(0.25 0.03 255);}
+  a{color:oklch(0.42 0.10 255);text-decoration:none;}
+  a:hover{color:oklch(0.32 0.08 255);text-decoration:underline;}
+  @media (max-width:1100px){
+    #main-grid{grid-template-columns:1fr !important;padding:16px !important;gap:16px !important;}
+    #page-header{padding:14px 18px !important;}
+    #page-header .h-name{font-size:22px !important;}
+    #page-header .h-sub{font-size:14px !important;}
+    #page-header .h-clock{font-size:19px !important;}
+    #page-header .h-logo{height:44px !important;}
+    #class-tabs{display:grid !important;grid-template-columns:1fr 1fr !important;}
+    #main-grid > div{min-width:0 !important;}
+    #main-grid > div:first-child{position:static !important;max-height:none !important;overflow:visible !important;}
+    .timer-big{font-size:54px !important;}    .class-panel{padding:18px 16px !important;gap:18px !important;}
+    .panel-head{flex-wrap:wrap !important;}
+  }
+
+  [data-theme="dark"]{background:oklch(0.20 0.02 255);}
+  [data-theme="dark"] [data-dk="surface"]{background:oklch(0.26 0.02 255) !important;border-color:oklch(0.36 0.02 255) !important;box-shadow:none !important;}
+  [data-theme="dark"] [data-dk="sunk"]{background:oklch(0.23 0.02 255) !important;border-color:oklch(0.34 0.02 255) !important;}
+  [data-theme="dark"] [data-dk="note"]{background:oklch(0.30 0.05 85) !important;border-color:oklch(0.42 0.07 85) !important;}
+  [data-theme="dark"] [data-dk="note"] p{color:oklch(0.94 0.03 90) !important;}
+  [data-theme="dark"] [data-dk="quote"]{color:oklch(0.95 0.01 255) !important;}
+  [data-theme="dark"] textarea{color:oklch(0.94 0.01 255) !important;}
+  [data-theme="dark"] input{background:oklch(0.23 0.02 255) !important;color:oklch(0.94 0.01 255) !important;border-color:oklch(0.40 0.02 255) !important;}
+  [data-theme="dark"] .class-panel > div:first-child{border-bottom-color:oklch(0.62 0.10 255) !important;}
+  [data-theme="dark"] [data-dk="surface"] div, [data-theme="dark"] [data-dk="sunk"] div{color:oklch(0.88 0.01 255);}
+  [data-theme="dark"] [data-dk="surface"] div[style*="0.55 0.03 255"], [data-theme="dark"] [data-dk="sunk"] div[style*="0.55 0.03 255"]{color:oklch(0.72 0.02 255) !important;}
+  [data-theme="dark"] [data-dk="surface"] div[style*="0.32 0.08 255"], [data-theme="dark"] [data-dk="sunk"] div[style*="0.32 0.08 255"]{color:oklch(0.80 0.10 255) !important;}
+  [data-theme="dark"] [data-dk="surface"] button[style*="dashed"], [data-theme="dark"] [data-dk="sunk"] button[style*="dashed"]{background:oklch(0.30 0.02 255) !important;color:oklch(0.82 0.08 255) !important;border-color:oklch(0.42 0.02 255) !important;}
+  [data-theme="dark"] a[style*="0.32 0.08 255"]{background:oklch(0.45 0.11 255) !important;}
+  [data-theme="dark"] [data-dk="track"]{background:oklch(0.32 0.02 255) !important;}
+  [data-theme="dark"] [data-dk="fill"]{background:oklch(0.78 0.10 255) !important;}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</helmet>
+<div data-theme="{{ theme }}" style="min-height:100vh;display:flex;flex-direction:column;">
+  <button onClick="{{ toggleTheme }}" title="Switch light / dark mode" style="position:fixed;left:20px;bottom:20px;z-index:50;font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid {{ themeBtnBorder }};background:{{ themeBtnBg }};color:{{ themeBtnColor }};cursor:pointer;box-shadow:0 2px 8px oklch(0.20 0.02 255 / 0.25);">{{ themeLabel }}</button>
+  <header id="page-header" style="background:oklch(0.32 0.08 255);color:white;padding:20px 48px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <img src="./01-01_1-msexa7yi-8nzy.jpg" alt="GCIT Athletics" class="h-logo" style="height:64px;width:auto;display:block;flex-shrink:0;">
+      <div>
+      <div class="h-name" style="font-size:30px;font-weight:800;letter-spacing:0.3px;">Mr. Favat</div>
+      <div class="h-sub" style="font-size: 18px; font-weight: 500; color: oklch(0.85 0.03 255)">Computer Science · GCIT 1119</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:28px;">
+      <div style="text-align:right;">
+        <div style="font-size: 26px; font-weight: 600; color: oklch(0.85 0.03 255); text-transform: uppercase; letter-spacing: 1px">{{ todayLabel }}</div>
+        <div class="h-clock" style="font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;">{{ clockNow }}</div>
+      </div>
+    </div>
+  </header><div id="main-grid" style="display:grid;grid-template-columns:255px minmax(0,1fr);gap:28px;padding:28px 48px;flex:1;align-items:start;">
+
+    <div style="display:flex;flex-direction:column;gap:20px;position:sticky;top:20px;align-self:start;">
+      <div data-dk="note" style="background:oklch(0.94 0.02 90);border:1px solid oklch(0.85 0.05 90);border-radius:14px;padding:20px 24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;"><div style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.50 0.08 80);">Announcements</div><button onClick="{{ addAnnouncement }}" title="Add announcement" style="font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:oklch(0.42 0.08 80);background:transparent;border:1px dashed oklch(0.75 0.06 85);border-radius:8px;padding:4px 10px;cursor:pointer;" style-hover="border-color:oklch(0.50 0.08 80)">+ Add</button></div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <sc-for list="{{ annItems }}" as="it" hint-placeholder-count="1">
+            <div style="display:flex;gap:6px;align-items:flex-start;">
+              <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:18px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.65 0.06 85)"></textarea>
+              <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.65 0.05 85);font-size:16px;cursor:pointer;line-height:1;padding:2px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+            </div>
+          </sc-for>
+        </div>
+      </div><sc-if value="{{ quoteOn }}" hint-placeholder-val="{{ true }}"><div data-dk="sunk" style="background:oklch(0.96 0.01 255);border:1px solid oklch(0.90 0.01 255);border-radius:14px;padding:20px 24px;">
+        <div style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);margin-bottom:10px;">Quote of the Day</div>
+        <textarea data-grow="1" rows="1" value="{{ quoteText }}" onChange="{{ quoteTextChange }}" onInput="{{ autoGrow }}" data-dk="quote" style="width:100%;font-family:'Barlow',sans-serif;font-size:19px;line-height:1.5;font-style:italic;color:oklch(0.25 0.03 255);border:none;background:transparent;outline:none;padding:0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+        <textarea data-grow="1" rows="1" value="{{ quoteAuthor }}" onChange="{{ quoteAuthorChange }}" onInput="{{ autoGrow }}" style="width:100%;margin-top:8px;font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.55 0.03 255);border:none;background:transparent;outline:none;padding:0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+      </div></sc-if><div data-dk="surface" style="background:white;border:1px solid oklch(0.90 0.01 255);border-radius:14px;padding:20px;box-shadow:0 1px 3px oklch(0.85 0.02 255 / 0.4);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Time left in</div>
+          <button onClick="{{ toggleTimer }}" style="font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px solid oklch(0.88 0.01 255);border-radius:6px;padding:4px 10px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">{{ timerToggleLabel }}</button>
+        </div>
+        <div style="font-size:26px;font-weight:700;margin-top:4px;color:oklch(0.32 0.08 255);">{{ periodLabel }}</div>
+        <sc-if value="{{ timerVisible }}" hint-placeholder-val="{{ true }}">
+          <div class="timer-big" style="font-family:'JetBrains Mono',monospace;font-size:50px;font-weight:700;line-height:1.1;margin-top:8px;color:{{ timerColor }};">{{ timeLeft }}</div>
+          <div data-dk="track" style="margin-top:14px;height:10px;background:oklch(0.93 0.01 255);border-radius:5px;overflow:hidden;display:flex;">
+            <div data-dk="fill" style="height:100%;background:oklch(0.32 0.08 255);border-radius:5px;width:{{ progressPct }};transition:width 1s linear;"></div>
+          </div>
+          <div style="margin-top:10px;font-size:15px;color:oklch(0.55 0.03 255);">{{ periodSub }}</div>
+        </sc-if>
+      </div>
+
+      <div data-dk="surface" style="background:white;border:1px solid oklch(0.90 0.01 255);border-radius:14px;padding:20px 24px;">
+        <div style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);margin-bottom:12px;">Bell Schedule</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <sc-for list="{{ scheduleOptions }}" as="opt" hint-placeholder-count="4">
+            <button onClick="{{ opt.select }}" style="font-family:'Barlow',sans-serif;font-size:16px;font-weight:{{ opt.weight }};text-align:left;padding:10px 14px;border-radius:8px;border:1px solid {{ opt.border }};background:{{ opt.bg }};color:{{ opt.color }};cursor:pointer;" style-hover="border-color:oklch(0.32 0.08 255)">{{ opt.name }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div id="class-tabs" style="display:flex;gap:10px;flex-wrap:wrap;min-width:0;align-items:stretch;">
+        <button onClick="{{ selectNetworking }}" style="flex:1 1 160px;min-width:0;font-family:'Barlow',sans-serif;text-align:left;padding:14px 18px;border-radius:12px;border:2px solid {{ netBorder }};background:{{ netBg }};color:{{ netColor }};cursor:pointer;" style-hover="border-color:oklch(0.32 0.08 255)">
+          <div style="font-size:19px;font-weight:700;">Networking</div>
+          <div style="font-size:14px;font-weight:600;opacity:0.75;margin-top:2px;">Periods 1-3</div>
+        </button>
+        <button onClick="{{ selectCyber }}" style="flex:1 1 160px;min-width:0;font-family:'Barlow',sans-serif;text-align:left;padding:14px 18px;border-radius:12px;border:2px solid {{ cyBorder }};background:{{ cyBg }};color:{{ cyColor }};cursor:pointer;" style-hover="border-color:oklch(0.32 0.08 255)">
+          <div style="font-size:19px;font-weight:700;">Cybersecurity</div>
+          <div style="font-size:14px;font-weight:600;opacity:0.75;margin-top:2px;">Period 6</div>
+        </button>
+        <button onClick="{{ selectProgramming }}" style="flex:1 1 160px;min-width:0;font-family:'Barlow',sans-serif;text-align:left;padding:14px 18px;border-radius:12px;border:2px solid {{ prBorder }};background:{{ prBg }};color:{{ prColor }};cursor:pointer;" style-hover="border-color:oklch(0.32 0.08 255)">
+          <div style="font-size:19px;font-weight:700;">Programming</div>
+          <div style="font-size:14px;font-weight:600;opacity:0.75;margin-top:2px;">Period 8</div>
+        </button>
+        <button onClick="{{ selectOffice }}" style="flex:1 1 160px;min-width:0;font-family:'Barlow',sans-serif;text-align:left;padding:14px 18px;border-radius:12px;border:2px solid {{ ofBorder }};background:{{ ofBg }};color:{{ ofColor }};cursor:pointer;" style-hover="border-color:oklch(0.32 0.08 255)">
+          <div style="font-size:19px;font-weight:700;">Microsoft Office</div>
+          <div style="font-size:14px;font-weight:600;opacity:0.75;margin-top:2px;">Period 10</div>
+        </button>
+        <sc-if value="{{ advClassOn }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ selectAdvanced }}" style="flex:1 1 160px;min-width:0;font-family:'Barlow',sans-serif;text-align:left;padding:14px 18px;border-radius:12px;border:2px solid {{ adBorder }};background:{{ adBg }};color:{{ adColor }};cursor:pointer;" style-hover="border-color:oklch(0.32 0.08 255)">
+            <div style="font-size:19px;font-weight:700;">Advanced Topics in CS</div>
+            <div style="font-size:14px;font-weight:600;opacity:0.75;margin-top:2px;">Semester 2 Periods 4-5<br></div>
+          </button>
+        </sc-if>
+        <button onClick="{{ toggleAdvClass }}" title="Show or hide the Advanced Topics class" style="flex:0 0 auto;align-self:stretch;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.85 0.01 255);border-radius:12px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">{{ advToggleLabel }}</button>
+      </div>
+
+      <sc-if value="{{ showNetworking }}" hint-placeholder-val="{{ true }}">
+        <div class="class-panel" data-dk="surface" style="background:white;border:1px solid oklch(0.90 0.01 255);border-radius:14px;padding:28px 32px;display:flex;flex-direction:column;gap:24px;">
+          <div class="panel-head" style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:2px solid oklch(0.32 0.08 255);padding-bottom:14px;">
+            <div style="font-size:28px;font-weight:800;color:oklch(0.32 0.08 255);">CL Networking (Net+ 009)</div>
+            <div style="font-size:16px;font-weight:600;color:oklch(0.55 0.03 255);">Periods 1–3</div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Daily Objective</div><button onClick="{{ addObjective }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add objective</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ objItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:22px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div>
+          <div data-dk="sunk" style="background:oklch(0.96 0.01 255);border:1px solid oklch(0.90 0.01 255);border-radius:10px;padding:16px 20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Classwork/Homework</div><button onClick="{{ addExit }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:white;border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add cw/hw</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ exitItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:oklch(0.32 0.08 255);flex-shrink:0;margin-top:12px;"></span>
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:20px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div><div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Exit Ticket</div><button onClick="{{ addHomework }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add exit ticket</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ hwItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:20px;line-height:1.6;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div>
+          
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Course Resources</div><sc-if value="{{ notAddingRes }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ addResource }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:12px 16px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add link</button>
+              </sc-if></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+              <sc-for list="{{ resItems }}" as="it" hint-placeholder-count="1">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <a href="{{ it.url }}" target="_blank" style="display:inline-block;padding:12px 20px;background:oklch(0.32 0.08 255);color:white;border-radius:10px;font-size:18px;font-weight:600;" style-hover="background:oklch(0.28 0.08 255);color:white;text-decoration:none;">{{ it.label }}</a>
+                  <button onClick="{{ it.remove }}" title="Remove link" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:18px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </span>
+              </sc-for>
+              <sc-if value="{{ addingRes }}" hint-placeholder-val="{{ false }}">
+                <span style="display:inline-flex;gap:8px;align-items:center;background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:10px;padding:8px 12px;">
+                  <input value="{{ resDraftLabel }}" onChange="{{ resDraftLabelChange }}" placeholder="Link name" style="font-family:'Barlow',sans-serif;font-size:16px;padding:6px 10px;border:1px solid oklch(0.85 0.01 255);border-radius:6px;width:170px;">
+                  <input value="{{ resDraftUrl }}" onChange="{{ resDraftUrlChange }}" placeholder="URL" style="font-family:'Barlow',sans-serif;font-size:16px;padding:6px 10px;border:1px solid oklch(0.85 0.01 255);border-radius:6px;width:220px;">
+                  <button onClick="{{ saveResource }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:700;color:white;background:oklch(0.32 0.08 255);border:none;border-radius:6px;padding:7px 14px;cursor:pointer;">Save</button>
+                  <button onClick="{{ cancelResource }}" style="border:none;background:transparent;color:oklch(0.55 0.03 255);font-size:16px;cursor:pointer;padding:4px;">Cancel</button>
+                </span>
+              </sc-if>
+              
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showCyber }}" hint-placeholder-val="{{ false }}">
+        <div class="class-panel" data-dk="surface" style="background:white;border:1px solid oklch(0.90 0.01 255);border-radius:14px;padding:28px 32px;display:flex;flex-direction:column;gap:24px;">
+          <div class="panel-head" style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:2px solid oklch(0.32 0.08 255);padding-bottom:14px;">
+            <div style="font-size:28px;font-weight:800;color:oklch(0.32 0.08 255);">Intro to Cybersecurity</div>
+            <div style="font-size:16px;font-weight:600;color:oklch(0.55 0.03 255);">Period 6</div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Daily Objective</div><button onClick="{{ addObjective }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add objective</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ objItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:22px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div>
+          <div data-dk="sunk" style="background:oklch(0.96 0.01 255);border:1px solid oklch(0.90 0.01 255);border-radius:10px;padding:16px 20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Classwork/Homework</div><button onClick="{{ addExit }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:white;border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add cw/hw</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ exitItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:oklch(0.32 0.08 255);flex-shrink:0;margin-top:12px;"></span>
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:20px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div><div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Exit Ticket</div><button onClick="{{ addHomework }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add exit ticket</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ hwItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:20px;line-height:1.6;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div>
+          
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Course Resources</div><sc-if value="{{ notAddingRes }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ addResource }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:12px 16px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add link</button>
+              </sc-if></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+              <sc-for list="{{ resItems }}" as="it" hint-placeholder-count="1">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <a href="{{ it.url }}" target="_blank" style="display:inline-block;padding:12px 20px;background:oklch(0.32 0.08 255);color:white;border-radius:10px;font-size:18px;font-weight:600;" style-hover="background:oklch(0.28 0.08 255);color:white;text-decoration:none;">{{ it.label }}</a>
+                  <button onClick="{{ it.remove }}" title="Remove link" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:18px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </span>
+              </sc-for>
+              <sc-if value="{{ addingRes }}" hint-placeholder-val="{{ false }}">
+                <span style="display:inline-flex;gap:8px;align-items:center;background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:10px;padding:8px 12px;">
+                  <input value="{{ resDraftLabel }}" onChange="{{ resDraftLabelChange }}" placeholder="Link name" style="font-family:'Barlow',sans-serif;font-size:16px;padding:6px 10px;border:1px solid oklch(0.85 0.01 255);border-radius:6px;width:170px;">
+                  <input value="{{ resDraftUrl }}" onChange="{{ resDraftUrlChange }}" placeholder="URL" style="font-family:'Barlow',sans-serif;font-size:16px;padding:6px 10px;border:1px solid oklch(0.85 0.01 255);border-radius:6px;width:220px;">
+                  <button onClick="{{ saveResource }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:700;color:white;background:oklch(0.32 0.08 255);border:none;border-radius:6px;padding:7px 14px;cursor:pointer;">Save</button>
+                  <button onClick="{{ cancelResource }}" style="border:none;background:transparent;color:oklch(0.55 0.03 255);font-size:16px;cursor:pointer;padding:4px;">Cancel</button>
+                </span>
+              </sc-if>
+              
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showProgramming }}" hint-placeholder-val="{{ false }}">
+        <div class="class-panel" data-dk="surface" style="background:white;border:1px solid oklch(0.90 0.01 255);border-radius:14px;padding:28px 32px;display:flex;flex-direction:column;gap:24px;">
+          <div class="panel-head" style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:2px solid oklch(0.32 0.08 255);padding-bottom:14px;">
+            <div style="font-size:28px;font-weight:800;color:oklch(0.32 0.08 255);">Fundamentals of Programming</div>
+            <div style="font-size:16px;font-weight:600;color:oklch(0.55 0.03 255);">Period 8</div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Daily Objective</div><button onClick="{{ addObjective }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add objective</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ objItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:22px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div>
+          <div data-dk="sunk" style="background:oklch(0.96 0.01 255);border:1px solid oklch(0.90 0.01 255);border-radius:10px;padding:16px 20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Classwork/Homework</div><button onClick="{{ addExit }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:white;border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add cw/hw</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ exitItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:oklch(0.32 0.08 255);flex-shrink:0;margin-top:12px;"></span>
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:20px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div><div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Exit Ticket</div><button onClick="{{ addHomework }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add exit ticket</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ hwItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:20px;line-height:1.6;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div>
+          
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Course Resources</div><sc-if value="{{ notAddingRes }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ addResource }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:12px 16px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add link</button>
+              </sc-if></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+              <sc-for list="{{ resItems }}" as="it" hint-placeholder-count="1">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <a href="{{ it.url }}" target="_blank" style="display:inline-block;padding:12px 20px;background:oklch(0.32 0.08 255);color:white;border-radius:10px;font-size:18px;font-weight:600;" style-hover="background:oklch(0.28 0.08 255);color:white;text-decoration:none;">{{ it.label }}</a>
+                  <button onClick="{{ it.remove }}" title="Remove link" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:18px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </span>
+              </sc-for>
+              <sc-if value="{{ addingRes }}" hint-placeholder-val="{{ false }}">
+                <span style="display:inline-flex;gap:8px;align-items:center;background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:10px;padding:8px 12px;">
+                  <input value="{{ resDraftLabel }}" onChange="{{ resDraftLabelChange }}" placeholder="Link name" style="font-family:'Barlow',sans-serif;font-size:16px;padding:6px 10px;border:1px solid oklch(0.85 0.01 255);border-radius:6px;width:170px;">
+                  <input value="{{ resDraftUrl }}" onChange="{{ resDraftUrlChange }}" placeholder="URL" style="font-family:'Barlow',sans-serif;font-size:16px;padding:6px 10px;border:1px solid oklch(0.85 0.01 255);border-radius:6px;width:220px;">
+                  <button onClick="{{ saveResource }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:700;color:white;background:oklch(0.32 0.08 255);border:none;border-radius:6px;padding:7px 14px;cursor:pointer;">Save</button>
+                  <button onClick="{{ cancelResource }}" style="border:none;background:transparent;color:oklch(0.55 0.03 255);font-size:16px;cursor:pointer;padding:4px;">Cancel</button>
+                </span>
+              </sc-if>
+              
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showOffice }}" hint-placeholder-val="{{ false }}">
+        <div class="class-panel" data-dk="surface" style="background:white;border:1px solid oklch(0.90 0.01 255);border-radius:14px;padding:28px 32px;display:flex;flex-direction:column;gap:24px;">
+          <div class="panel-head" style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:2px solid oklch(0.32 0.08 255);padding-bottom:14px;">
+            <div style="font-size:28px;font-weight:800;color:oklch(0.32 0.08 255);">Microsoft Office &amp; Digital Literacy</div>
+            <div style="font-size:16px;font-weight:600;color:oklch(0.55 0.03 255);">Period 10</div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Daily Objective</div><button onClick="{{ addObjective }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add objective</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ objItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:22px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div>
+          <div data-dk="sunk" style="background:oklch(0.96 0.01 255);border:1px solid oklch(0.90 0.01 255);border-radius:10px;padding:16px 20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Classwork/Homework</div><button onClick="{{ addExit }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:white;border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add cw/hw</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ exitItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:oklch(0.32 0.08 255);flex-shrink:0;margin-top:12px;"></span>
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:20px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div><div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Exit Ticket</div><button onClick="{{ addHomework }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add exit ticket</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ hwItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:20px;line-height:1.6;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div>
+          
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Course Resources</div><sc-if value="{{ notAddingRes }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ addResource }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:12px 16px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add link</button>
+              </sc-if></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+              <sc-for list="{{ resItems }}" as="it" hint-placeholder-count="1">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <a href="{{ it.url }}" target="_blank" style="display:inline-block;padding:12px 20px;background:oklch(0.32 0.08 255);color:white;border-radius:10px;font-size:18px;font-weight:600;" style-hover="background:oklch(0.28 0.08 255);color:white;text-decoration:none;">{{ it.label }}</a>
+                  <button onClick="{{ it.remove }}" title="Remove link" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:18px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </span>
+              </sc-for>
+              <sc-if value="{{ addingRes }}" hint-placeholder-val="{{ false }}">
+                <span style="display:inline-flex;gap:8px;align-items:center;background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:10px;padding:8px 12px;">
+                  <input value="{{ resDraftLabel }}" onChange="{{ resDraftLabelChange }}" placeholder="Link name" style="font-family:'Barlow',sans-serif;font-size:16px;padding:6px 10px;border:1px solid oklch(0.85 0.01 255);border-radius:6px;width:170px;">
+                  <input value="{{ resDraftUrl }}" onChange="{{ resDraftUrlChange }}" placeholder="URL" style="font-family:'Barlow',sans-serif;font-size:16px;padding:6px 10px;border:1px solid oklch(0.85 0.01 255);border-radius:6px;width:220px;">
+                  <button onClick="{{ saveResource }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:700;color:white;background:oklch(0.32 0.08 255);border:none;border-radius:6px;padding:7px 14px;cursor:pointer;">Save</button>
+                  <button onClick="{{ cancelResource }}" style="border:none;background:transparent;color:oklch(0.55 0.03 255);font-size:16px;cursor:pointer;padding:4px;">Cancel</button>
+                </span>
+              </sc-if>
+
+      
+    </div>
+  </div>
+
+  
+</div>
+</sc-if>
+
+      <sc-if value="{{ showAdvanced }}" hint-placeholder-val="{{ false }}">
+        <div class="class-panel" data-dk="surface" style="background:white;border:1px solid oklch(0.90 0.01 255);border-radius:14px;padding:28px 32px;display:flex;flex-direction:column;gap:24px;">
+          <div class="panel-head" style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:2px solid oklch(0.32 0.08 255);padding-bottom:14px;">
+            <div style="font-size:28px;font-weight:800;color:oklch(0.32 0.08 255);">Advanced Topics in CS</div>
+            <div style="font-size:16px;font-weight:600;color:oklch(0.55 0.03 255);">Semester 2</div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Daily Objective</div><button onClick="{{ addObjective }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add objective</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ objItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:22px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Projects</div><button onClick="{{ addProject }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add project</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ projItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:oklch(0.32 0.08 255);flex-shrink:0;margin-top:12px;"></span>
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:20px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div data-dk="sunk" style="background:oklch(0.96 0.01 255);border:1px solid oklch(0.90 0.01 255);border-radius:10px;padding:16px 20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Classwork/Homework</div><button onClick="{{ addExit }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:white;border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add cw/hw</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ exitItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:oklch(0.32 0.08 255);flex-shrink:0;margin-top:12px;"></span>
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:20px;line-height:1.5;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div><div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Exit Ticket</div><button onClick="{{ addHomework }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add exit ticket</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ hwItems }}" as="it" hint-placeholder-count="1">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <textarea data-grow="1" rows="1" value="{{ it.text }}" onChange="{{ it.change }}" onInput="{{ autoGrow }}" style="flex:1;font-family:'Barlow',sans-serif;font-size:20px;line-height:1.6;border:none;background:transparent;color:oklch(0.25 0.03 255);outline:none;padding:2px 0;border-bottom:1px dashed transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;display:block;" style-focus="border-bottom:1px dashed oklch(0.70 0.03 255)"></textarea>
+                  <button onClick="{{ it.remove }}" title="Remove" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:20px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </div>
+              </sc-for>
+              
+              </div>
+          </div>
+          
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;"><div style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:oklch(0.55 0.03 255);">Course Resources</div><sc-if value="{{ notAddingRes }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ addResource }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;color:oklch(0.42 0.10 255);background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:8px;padding:6px 14px;cursor:pointer;" style-hover="border-color:oklch(0.42 0.10 255)">+ Add link</button>
+              </sc-if></div></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+              <sc-for list="{{ resItems }}" as="it" hint-placeholder-count="1">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <a href="{{ it.url }}" target="_blank" style="display:inline-block;padding:12px 20px;background:oklch(0.32 0.08 255);color:white;border-radius:10px;font-size:18px;font-weight:600;" style-hover="background:oklch(0.28 0.08 255);color:white;text-decoration:none;">{{ it.label }}</a>
+                  <button onClick="{{ it.remove }}" title="Remove link" style="border:none;background:transparent;color:oklch(0.70 0.03 255);font-size:18px;cursor:pointer;line-height:1;padding:4px;" style-hover="color:oklch(0.55 0.20 25)">✕</button>
+                </span>
+              </sc-for>
+              <sc-if value="{{ addingRes }}" hint-placeholder-val="{{ false }}">
+                <span style="display:inline-flex;gap:8px;align-items:center;background:oklch(0.96 0.01 255);border:1px dashed oklch(0.80 0.02 255);border-radius:10px;padding:8px 12px;">
+                  <input value="{{ resDraftLabel }}" onChange="{{ resDraftLabelChange }}" placeholder="Link name" style="font-family:'Barlow',sans-serif;font-size:16px;padding:6px 10px;border:1px solid oklch(0.85 0.01 255);border-radius:6px;width:170px;">
+                  <input value="{{ resDraftUrl }}" onChange="{{ resDraftUrlChange }}" placeholder="URL" style="font-family:'Barlow',sans-serif;font-size:16px;padding:6px 10px;border:1px solid oklch(0.85 0.01 255);border-radius:6px;width:220px;">
+                  <button onClick="{{ saveResource }}" style="font-family:'Barlow',sans-serif;font-size:15px;font-weight:700;color:white;background:oklch(0.32 0.08 255);border:none;border-radius:6px;padding:7px 14px;cursor:pointer;">Save</button>
+                  <button onClick="{{ cancelResource }}" style="border:none;background:transparent;color:oklch(0.55 0.03 255);font-size:16px;cursor:pointer;padding:4px;">Cancel</button>
+                </span>
+              </sc-if>
+              
+            </div>
+          </div>
+        </div>
+      </sc-if></div></div></div><template id="__bundler_thumbnail" data-bg-color="#1b2a4a">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#1b2a4a"></rect>
+    <text x="600" y="380" text-anchor="middle" font-family="Barlow, sans-serif" font-size="150" font-weight="800" fill="#ffffff">CS</text>
+    <text x="600" y="490" text-anchor="middle" font-family="Barlow, sans-serif" font-size="70" font-weight="600" fill="#9fb4d8">Mr. Favat</text>
+  </svg>
+</template></x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showQuote&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Panels&quot;},&quot;alarmEnabled&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Class alarm&quot;},&quot;alarmMinutes&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:2,&quot;min&quot;:1,&quot;max&quot;:10,&quot;unit&quot;:&quot;min&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Class alarm&quot;}}">
+class Component extends DCLogic {
+  state = { schedule: 'full', tab: 'networking', now: new Date(), content: this.loadContent(), side: this.loadSide(), showAdvClass: this.loadAdvFlag(), dark: this.loadDarkFlag() };
+
+  playAlarm() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      this._audio = this._audio || new Ctx();
+      const ac = this._audio;
+      if (ac.state === 'suspended') ac.resume();
+      [0, 0.45, 0.9].forEach((offset) => {
+        const t = ac.currentTime + offset;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(880, t);
+        osc.frequency.setValueAtTime(660, t + 0.16);
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(0.22, t + 0.02);
+        gain.gain.setValueAtTime(0.22, t + 0.28);
+        gain.gain.linearRampToValueAtTime(0, t + 0.32);
+        osc.connect(gain).connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + 0.34);
+      });
+    } catch (e) {}
+  }
+
+  checkAlarm(periodName, secondsLeft) {
+    if (this.props.alarmEnabled === false) return;
+    const threshold = (this.props.alarmMinutes ?? 2) * 60;
+    const key = this.state.schedule + '|' + periodName + '|' + new Date().toDateString();
+    if (secondsLeft <= threshold && secondsLeft > threshold - 15) {
+      if (this._lastAlarm !== key) { this._lastAlarm = key; this.playAlarm(); }
+    }
+  }
+
+  loadDarkFlag() {
+    try { return localStorage.getItem('favat-theme') === 'dark'; } catch (e) { return false; }
+  }
+
+  loadSide() {
+    const d = { announcements: ['Welcome back to the 2026-2027 School year! I am so excited to see all of you!'], quoteText: 'The best way to predict the future is to create it.', quoteAuthor: '— Abraham Lincoln' };
+    try {
+      const s = localStorage.getItem('favat-sidebar');
+      if (s) return Object.assign(d, JSON.parse(s));
+    } catch (e) {}
+    return d;
+  }
+
+  editSide(fn) {
+    const side = JSON.parse(JSON.stringify(this.state.side));
+    fn(side);
+    try { localStorage.setItem('favat-sidebar', JSON.stringify(side)); } catch (e) {}
+    this.setState({ side });
+  }
+
+  loadAdvFlag() {
+    try { return localStorage.getItem('favat-adv-class') === '1'; } catch (e) { return false; }
+  }
+
+  loadContent() {
+    const defaults = this.defaultContent();
+    try {
+      const s = localStorage.getItem('favat-class-content');
+      if (s) {
+        const saved = JSON.parse(s);
+        Object.keys(defaults).forEach((k) => {
+          saved[k] = saved[k] || defaults[k];
+          if (!saved[k].resources) saved[k].resources = defaults[k].resources;
+        });
+        return saved;
+      }
+    } catch (e) {}
+    return defaults;
+  }
+
+  defaultResources() {
+    return {
+      networking: [{ label: 'CompTIA Network+ (N10-009)', url: 'https://www.comptia.org/certifications/network' }],
+      cyber: [],
+      advanced: [],
+      programming: [{ label: 'W3Schools', url: 'https://www.w3schools.com' }],
+      office: [{ label: 'Certiport', url: 'https://certiport.com' }, { label: 'GMetrix', url: 'https://gmetrix.com' }]
+    };
+  }
+
+  defaultContent() {
+    const res = this.defaultResources();
+    const base = {
+      networking: { objectives: ['Explain the OSI model layers and identify which protocols and devices operate at each layer.'], homework: ['Review OSI model flashcards — quiz Friday.', 'Complete practice questions 1.1–1.2.'] },
+      cyber: { objectives: ['Identify common social engineering attacks and describe how to defend against them.'], homework: ['Finish the phishing-email analysis worksheet.'] },
+      programming: { objectives: ['Use loops to iterate over lists and build a simple program that processes user input.'], homework: ['Complete the loops exercise set on W3Schools.'] },
+      office: { objectives: ['Format a multi-page Word document using styles, headers, and page numbering.'], homework: ['Finish your GMetrix practice test if not done in class.'] },
+      advanced: { objectives: [], homework: [], exitTickets: [], projects: [] }
+    };
+    Object.keys(base).forEach((k) => { base[k].resources = res[k]; });
+    return base;
+  }
+
+  editList(kind, fn) {
+    const content = JSON.parse(JSON.stringify(this.state.content));
+    if (!content[this.state.tab]) content[this.state.tab] = { objectives: [], homework: [], resources: [] };
+    if (!content[this.state.tab][kind]) content[this.state.tab][kind] = [];
+    fn(content[this.state.tab][kind]);
+    try { localStorage.setItem('favat-class-content', JSON.stringify(content)); } catch (e) {}
+    this.setState({ content });
+  }
+
+  sizeAll() {
+    const root = this._rootEl || document;
+    root.querySelectorAll('textarea[data-grow]').forEach((t) => {
+      t.style.height = 'auto';
+      t.style.height = t.scrollHeight + 'px';
+    });
+  }
+  componentDidUpdate() { this.sizeAll(); }
+  componentDidMount() {
+    setTimeout(() => this.sizeAll(), 0);
+    window.addEventListener('resize', () => this.sizeAll());
+    this.setState({ content: this.loadContent() });
+    this.timer = setInterval(() => this.setState({ now: new Date() }), 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+
+  schedules() {
+    const P = (name, start, end) => ({ name, start, end });
+    return {
+      full: { label: 'Full Day', periods: [
+        P('Period 1','8:00','8:42'), P('Period 2','8:42','9:19'), P('Period 3','9:19','9:59'),
+        P('Period 4','9:59','10:39'), P('Period 5','10:39','11:19'), P('Period 6','11:19','11:59'),
+        P('Period 7','11:59','12:39'), P('Period 8','12:39','13:13'), P('Period 9','13:13','13:52'),
+        P('Period 10','13:52','14:27')]},
+      dismissal: { label: 'Early Dismissal', periods: [
+        P('Period 1','8:00','8:28'), P('Period 2','8:28','8:56'), P('Period 3','8:56','9:24'),
+        P('Period 4','9:24','9:52'), P('Period 5/6','9:52','10:20'), P('Period 6/7','10:20','10:48'),
+        P('Period 8','10:48','11:17'), P('Period 9','11:17','11:46'), P('Period 10','11:46','12:15')]},
+      club: { label: 'Club Schedule', periods: [
+        P('Homeroom','8:00','8:10'), P('Club','8:10','8:55'), P('Period 1','8:55','9:25'),
+        P('Period 2','9:25','9:55'), P('Period 3','9:55','10:25'), P('Period 4','10:25','10:55'),
+        P('Period 5','10:55','11:35'), P('Period 6','11:35','12:15'), P('Period 7','12:15','12:55'),
+        P('Period 8','12:55','13:25'), P('Period 9','13:25','13:55'), P('Period 10','13:55','14:27')]},
+      delay: { label: 'Two Hour Delay', periods: [
+        P('Homeroom','10:00','10:07'), P('Period 1','10:07','10:33'), P('Period 2','10:33','10:59'),
+        P('Period 3','10:59','11:25'), P('Period 4','11:25','11:51'), P('Period 5','11:51','12:17'),
+        P('Period 6','12:17','12:43'), P('Period 7','12:43','13:09'), P('Period 8','13:09','13:35'),
+        P('Period 9','13:35','14:01'), P('Period 10','14:01','14:27')]}
+    };
+  }
+
+  mins(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+
+  renderVals() {
+    const { schedule, tab, now } = this.state;
+    const scheds = this.schedules();
+    const sched = scheds[schedule];
+    const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+
+    let periodLabel = 'School Day', timeLeft = '--:--', progressPct = '0%', periodSub = '', timerColor = this.state.dark ? 'oklch(0.98 0 0)' : 'oklch(0.25 0.03 255)';
+    const first = this.mins(sched.periods[0].start), last = this.mins(sched.periods[sched.periods.length - 1].end);
+    const fmt = (m) => {
+      const total = Math.max(0, Math.round(m * 60));
+      const mm = Math.floor(total / 60), ss = total % 60;
+      return mm + ':' + String(ss).padStart(2, '0');
+    };
+    if (nowMin < first) {
+      periodLabel = 'Before School';
+      timeLeft = fmt(first - nowMin);
+      periodSub = 'Until ' + sched.periods[0].name + ' starts at ' + sched.periods[0].start.replace('13:','1:').replace('14:','2:');
+    } else if (nowMin >= last) {
+      periodLabel = 'After School';
+      timeLeft = '0:00';
+      periodSub = 'The school day has ended. See you tomorrow!';
+      progressPct = '100%';
+    } else {
+      const cur = sched.periods.find(p => nowMin >= this.mins(p.start) && nowMin < this.mins(p.end));
+      if (cur) {
+        const s = this.mins(cur.start), e = this.mins(cur.end);
+        const left = e - nowMin;
+        periodLabel = cur.name;
+        timeLeft = fmt(left);
+        progressPct = Math.min(100, ((nowMin - s) / (e - s)) * 100).toFixed(1) + '%';
+        const to12 = (t) => { let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = ((h + 11) % 12) + 1; return h + ':' + String(m).padStart(2, '0') + ' ' + ap; };
+        periodSub = to12(cur.start) + ' – ' + to12(cur.end) + ' · ' + sched.label;
+        if (left <= 2) timerColor = 'oklch(0.55 0.20 25)';
+        this.checkAlarm(cur.name, left * 60);
+      }
+    }
+
+    const scheduleOptions = Object.keys(scheds).map(key => ({
+      name: scheds[key].label,
+      select: () => this.setState({ schedule: key }),
+      bg: key === schedule ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.26 0.02 255)' : 'white'),
+      color: key === schedule ? 'white' : (this.state.dark ? 'oklch(0.88 0.01 255)' : 'oklch(0.35 0.03 255)'),
+      border: key === schedule ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.38 0.02 255)' : 'oklch(0.88 0.01 255)'),
+      weight: key === schedule ? 700 : 500
+    }));
+
+    const classes = [
+      { key: 'networking', name: 'Networking', periods: 'Periods 1–3' },
+      { key: 'cyber', name: 'Cybersecurity', periods: 'Period 6' },
+      { key: 'programming', name: 'Programming', periods: 'Period 8' },
+      { key: 'office', name: 'Microsoft Office', periods: 'Period 10' }
+    ];
+    if (this.state.showAdvClass) classes.push({ key: 'advanced', name: 'Advanced Topics in CS', periods: 'Semester 2' });
+    const classTabs = classes.map(c => ({
+      name: c.name, periods: c.periods,
+      select: () => this.setState({ tab: c.key }),
+      bg: c.key === tab ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.26 0.02 255)' : 'white'),
+      color: c.key === tab ? 'white' : (this.state.dark ? 'oklch(0.88 0.01 255)' : 'oklch(0.35 0.03 255)'),
+      border: c.key === tab ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.38 0.02 255)' : 'oklch(0.88 0.01 255)')
+    }));
+
+    const active = this.state.content[tab] || { objectives: [], homework: [], resources: [] };
+    const resItems = (active.resources || []).map((r, i) => ({
+      label: r.label, url: r.url,
+      remove: () => this.editList('resources', (l) => { l.splice(i, 1); })
+    }));
+    const addResource = () => this.setState({ addingRes: true, resLabel: '', resUrl: '' });
+    const cancelResource = () => this.setState({ addingRes: false });
+    const saveResource = () => {
+      const label = (this.state.resLabel || '').trim();
+      let url = (this.state.resUrl || '').trim();
+      if (!label || !url) return;
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      this.editList('resources', (l) => l.push({ label, url }));
+      this.setState({ addingRes: false });
+    };
+    const mkItems = (kind) => active[kind].map((text, i) => ({
+      text,
+      change: (e) => { const v = e.target.value; this.editList(kind, (l) => { l[i] = v; }); },
+      remove: () => this.editList(kind, (l) => { l.splice(i, 1); })
+    }));
+    const objItems = mkItems('objectives');
+    const hwItems = mkItems('homework');
+    const exitItems = (active.exitTickets || []).map((text, i) => ({
+      text,
+      change: (e) => { const v = e.target.value; this.editList('exitTickets', (l) => { l[i] = v; }); },
+      remove: () => this.editList('exitTickets', (l) => { l.splice(i, 1); })
+    }));
+    const addExit = () => this.editList('exitTickets', (l) => l.push('New classwork/homework — click to type'));
+    const addObjective = () => this.editList('objectives', (l) => l.push('New objective — click to type'));
+    const addHomework = () => this.editList('homework', (l) => l.push('New exit ticket question — click to type'));
+    const projItems = (active.projects || []).map((text, i) => ({
+      text,
+      change: (e) => { const v = e.target.value; this.editList('projects', (l) => { l[i] = v; }); },
+      remove: () => this.editList('projects', (l) => { l.splice(i, 1); })
+    }));
+    const addProject = () => this.editList('projects', (l) => l.push('New project — click to type'));
+
+    return {
+      timerVisible: !this.state.timerHidden,
+      timerToggleLabel: this.state.timerHidden ? 'Show' : 'Hide',
+      toggleTimer: () => this.setState({ timerHidden: !this.state.timerHidden }),
+      autoGrow: (e) => { const t = e.target; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; },
+      objItems, hwItems, addObjective, addHomework, projItems, addProject, resItems, addResource, cancelResource, saveResource, exitItems, addExit,
+      addingRes: !!this.state.addingRes,
+      notAddingRes: !this.state.addingRes,
+      resDraftLabel: this.state.resLabel || '',
+      resDraftUrl: this.state.resUrl || '',
+      resDraftLabelChange: (e) => this.setState({ resLabel: e.target.value }),
+      resDraftUrlChange: (e) => this.setState({ resUrl: e.target.value }),
+      todayLabel: now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+      clockNow: now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' }),
+      periodLabel, timeLeft, progressPct, periodSub, timerColor,
+      quoteOn: this.props.showQuote ?? true,
+      annItems: (this.state.side.announcements || []).map((text, i) => ({
+        text,
+        change: (e) => { const v = e.target.value; this.editSide((s) => { s.announcements[i] = v; }); },
+        remove: () => this.editSide((s) => { s.announcements.splice(i, 1); })
+      })),
+      addAnnouncement: () => this.editSide((s) => { (s.announcements = s.announcements || []).push('New announcement — click to type'); }),
+      quoteText: this.state.side.quoteText,
+      quoteAuthor: this.state.side.quoteAuthor,
+      quoteTextChange: (e) => { const v = e.target.value; this.editSide((s) => { s.quoteText = v; }); },
+      quoteAuthorChange: (e) => { const v = e.target.value; this.editSide((s) => { s.quoteAuthor = v; }); },
+      theme: this.state.dark ? 'dark' : 'light',
+      themeLabel: this.state.dark ? '☀ Light mode' : '☾ Dark mode',
+      themeBtnBg: this.state.dark ? 'oklch(0.30 0.02 255)' : 'white',
+      themeBtnColor: this.state.dark ? 'oklch(0.92 0.01 255)' : 'oklch(0.35 0.03 255)',
+      themeBtnBorder: this.state.dark ? 'oklch(0.44 0.02 255)' : 'oklch(0.88 0.01 255)',
+      toggleTheme: () => {
+        const on = !this.state.dark;
+        try { localStorage.setItem('favat-theme', on ? 'dark' : 'light'); } catch (e) {}
+        this.setState({ dark: on });
+      },
+      scheduleOptions, classTabs,
+      selectNetworking: () => this.setState({ tab: 'networking' }),
+      selectCyber: () => this.setState({ tab: 'cyber' }),
+      selectProgramming: () => this.setState({ tab: 'programming' }),
+      selectOffice: () => this.setState({ tab: 'office' }),
+      selectAdvanced: () => this.setState({ tab: 'advanced' }),
+      netBg: tab === 'networking' ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.26 0.02 255)' : 'white'),
+      netColor: tab === 'networking' ? 'white' : (this.state.dark ? 'oklch(0.88 0.01 255)' : 'oklch(0.35 0.03 255)'),
+      netBorder: tab === 'networking' ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.38 0.02 255)' : 'oklch(0.88 0.01 255)'),
+      cyBg: tab === 'cyber' ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.26 0.02 255)' : 'white'),
+      cyColor: tab === 'cyber' ? 'white' : (this.state.dark ? 'oklch(0.88 0.01 255)' : 'oklch(0.35 0.03 255)'),
+      cyBorder: tab === 'cyber' ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.38 0.02 255)' : 'oklch(0.88 0.01 255)'),
+      prBg: tab === 'programming' ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.26 0.02 255)' : 'white'),
+      prColor: tab === 'programming' ? 'white' : (this.state.dark ? 'oklch(0.88 0.01 255)' : 'oklch(0.35 0.03 255)'),
+      prBorder: tab === 'programming' ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.38 0.02 255)' : 'oklch(0.88 0.01 255)'),
+      ofBg: tab === 'office' ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.26 0.02 255)' : 'white'),
+      ofColor: tab === 'office' ? 'white' : (this.state.dark ? 'oklch(0.88 0.01 255)' : 'oklch(0.35 0.03 255)'),
+      ofBorder: tab === 'office' ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.38 0.02 255)' : 'oklch(0.88 0.01 255)'),
+      adBg: tab === 'advanced' ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.26 0.02 255)' : 'white'),
+      adColor: tab === 'advanced' ? 'white' : (this.state.dark ? 'oklch(0.88 0.01 255)' : 'oklch(0.35 0.03 255)'),
+      adBorder: tab === 'advanced' ? 'oklch(0.32 0.08 255)' : (this.state.dark ? 'oklch(0.38 0.02 255)' : 'oklch(0.88 0.01 255)'),
+      showNetworking: tab === 'networking',
+      showCyber: tab === 'cyber',
+      showProgramming: tab === 'programming',
+      showOffice: tab === 'office',
+      showAdvanced: tab === 'advanced' && !!this.state.showAdvClass,
+      advClassOn: !!this.state.showAdvClass,
+      advToggleLabel: this.state.showAdvClass ? 'Hide Advanced Topics' : 'Show Advanced Topics',
+      toggleAdvClass: () => {
+        const on = !this.state.showAdvClass;
+        try { localStorage.setItem('favat-adv-class', on ? '1' : '0'); } catch (e) {}
+        this.setState({ showAdvClass: on, tab: on ? this.state.tab : (this.state.tab === 'advanced' ? 'networking' : this.state.tab) });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
